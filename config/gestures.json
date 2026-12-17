@@ -1,0 +1,1 @@
+{"description":"Gestos iniciales por desplazamiento vertical del mayor contorno móvil","gestures":{"volume_up":{"direction":"up","minimum_displacement_pixels":55},"volume_down":{"direction":"down","minimum_displacement_pixels":55}},"note":"Aún no se ejecutan acciones en la TV; falta calibración y validar VIDAA."}

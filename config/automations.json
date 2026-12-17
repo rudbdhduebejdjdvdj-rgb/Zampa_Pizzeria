@@ -1,0 +1,3 @@
+[
+ {"name":"Saludo de ULTRON","phrases":["ultron di hola"],"actions":[{"type":"mac.say","text":"Hola. Soy ULTRON. Estoy a tu servicio."}]}
+]
