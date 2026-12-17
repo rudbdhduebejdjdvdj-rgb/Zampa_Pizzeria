@@ -6,7 +6,7 @@ Asistente doméstico local para macOS. El objetivo es un único sistema coordina
 
 - **Core web (FastAPI):** panel local y API en `ultron/app.py`.
 - **Cerebro:** chat con Ollama; modelo por defecto `qwen3:0.6b`.
-- **Voz de salida:** macOS `say`.
+- **Voz:** salida con macOS `say` y conversación por micrófono en modo pulsar-para-hablar (Whisper local opcional). No hay escucha continua ni wake word todavía.
 - **MCP:** servidor Streamable HTTP para Qwen Chat en `http://127.0.0.1:8001/mcp`.
 - **Herramientas MCP:** estado del Mac, dispositivos de audio, comprobación del micrófono, nivel de audio temporal, voz de salida y cámara.
 - **Visión actual:** OpenCV detecta movimiento básico. No identifica personas ni reconoce gestos de mano.
@@ -15,7 +15,7 @@ Asistente doméstico local para macOS. El objetivo es un único sistema coordina
 ## Lo que todavía NO está implementado
 
 - Activación permanente con la palabra "Ultron". Hace falta un modelo de wake word entrenado para esa palabra; no se sustituye por un modelo genérico.
-- Conversación por micrófono con transcripción continua.
+- Activación permanente con la palabra “Ultron” (pendiente; el micrófono actual funciona solo al pulsar el botón).
 - Verificación de identidad por voz.
 - Cámara del iPhone conectada simultáneamente con la del Mac.
 - Reconocimiento de gestos con MediaPipe Gesture Recognizer y seguimiento corporal con Pose Landmarker.
