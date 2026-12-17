@@ -13,6 +13,7 @@ class SmokeTests(unittest.TestCase):
         paths = {route.path for route in app.routes}
         self.assertIn("/api/status", paths)
         self.assertIn("/api/voice/transcribe", paths)
+        self.assertIn("/gestures.js", paths)
 
     def test_motion_detector_does_not_claim_gesture_recognition(self):
         status = Vision().status()
