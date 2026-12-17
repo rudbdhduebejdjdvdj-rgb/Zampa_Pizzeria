@@ -48,7 +48,7 @@ async function refreshStatus(){
     $("statusout").textContent=[
       "Core: "+(d.core||"desconocido"),
       "Ollama: "+(o.reachable?"conectado":"sin conexión"),
-      "Modelo "+(o.model||""): "+(o.model_available?"disponible":"no encontrado"),
+      "Modelo "+(o.model||"desconocido")+": "+(o.model_available?"disponible":"no encontrado"),
       "Voz: "+(v.available?"Whisper instalado":"Whisper no instalado")+" · modo pulsar para hablar",
       "Palabra Ultron: "+(v.wake_word?"activa":"pendiente"),
       "Cámara: "+(cam.running?"activa":"apagada")+" · "+(cam.message||""),
