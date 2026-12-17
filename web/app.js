@@ -51,7 +51,7 @@ async function refreshStatus(){
       "Modelo "+(o.model||"desconocido")+": "+(o.model_available?"disponible":"no encontrado"),
       "Voz: "+(v.available?"Whisper instalado":"Whisper no instalado")+" · modo pulsar para hablar",
       "Palabra Ultron: "+(v.wake_word?"activa":"pendiente"),
-      "Cámara: "+(cam.running?"activa":"apagada")+" · "+(cam.message||""),
+      "OpenCV servidor: "+(cam.running?"activo":"apagado")+" · "+(cam.message||""),
       "TV TCP: "+(tv.reachable?"accesible":"sin conexión")+" · protocolo VIDAA "+(tv.protocol_verified?"validado":"sin validar")
     ].join("\n");
   }catch(e){$("statusout").textContent="Error: "+e.message}
