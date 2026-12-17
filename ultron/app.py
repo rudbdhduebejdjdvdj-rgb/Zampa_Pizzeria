@@ -12,8 +12,7 @@ HOST=os.getenv("OLLAMA_URL","http://127.0.0.1:11434").rstrip("/")
 MODEL=os.getenv("OLLAMA_MODEL","qwen3:0.6b")
 TIMEOUT=int(os.getenv("OLLAMA_TIMEOUT","120"))
 TV_HOST=os.getenv("TV_HOST","192.168.0.156"); TV_PORT=int(os.getenv("TV_PORT","36669"))
-CAMERA_INDEX=int(os.getenv("CAMERA_INDEX","0")); MIN_PIXELS=int(os.getenv("GESTURE_MIN_PIXELS","55"))
-SYSTEM="Eres ULTRON, un asistente doméstico local que habla español. Sé claro y prudente. Nunca afirmes haber ejecutado una acción sin confirmación real. Pide confirmación para acciones sensibles."
+CAMERA_INDEX=int(os.getenv("CAMERA_INDEX","0")); SYSTEM="Eres ULTRON, un asistente doméstico local que habla español. Sé claro y prudente. Nunca afirmes haber ejecutado una acción sin confirmación real. Pide confirmación para acciones sensibles."
 history=[{"role":"system","content":SYSTEM}]
 app=FastAPI(title="ULTRON",version="0.1.0")
 
@@ -61,9 +60,9 @@ def run_phrase(text):
 
 class Vision:
     def __init__(self):
-        self.cap=None; self.running=False; self.thread=None; self.centers=deque(maxlen=10)
+        self.cap=None; self.running=False; self.thread=None
         self.sub=cv2.createBackgroundSubtractorMOG2(history=180,varThreshold=32,detectShadows=False)
-        self.state={"running":False,"message":"Cámara apagada","last_gesture":None,"centroid":None}
+        self.state={"running":False,"message":"Cámara apagada","motion_detected":False,"centroid":None}
         self.lock=threading.Lock(); self.last=0
     def start(self):
         if self.running:return self.state
@@ -85,14 +84,11 @@ class Vision:
             contours,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
             cs=[c for c in contours if cv2.contourArea(c)>900]
             if cs:
-                x,y,w,h=cv2.boundingRect(max(cs,key=cv2.contourArea)); point=(x+w//2,y+h//2);self.centers.append(point)
-                with self.lock:self.state.update(centroid=point,message="Movimiento detectado")
-                if len(self.centers)>=8:
-                    dy=self.centers[-1][1]-self.centers[0][1]
-                    if abs(dy)>=MIN_PIXELS and time.time()-self.last>1.4:
-                        gesture="volume_down" if dy>0 else "volume_up";self.centers.clear();self.last=time.time()
-                        with self.lock:self.state["last_gesture"]=gesture
-            time.sleep(.025)
+                x,y,w,h=cv2.boundingRect(max(cs,key=cv2.contourArea)); point=(x+w//2,y+h//2)
+                with self.lock:self.state.update(centroid=point,motion_detected=True,message="Movimiento detectado; sin clasificación de gestos")
+            else:
+                with self.lock:self.state.update(motion_detected=False,centroid=None,message="Cámara activa; esperando movimiento")
+            time.sleep(.04)
     def status(self):
         with self.lock:return dict(self.state)
 vision=Vision()
@@ -103,8 +99,24 @@ def index():return FileResponse(WEB/"index.html")
 def js():return FileResponse(WEB/"app.js",media_type="application/javascript")
 @app.get("/styles.css")
 def css():return FileResponse(WEB/"styles.css",media_type="text/css")
+def ollama_status():
+    try:
+        req=urllib.request.Request(HOST+"/api/tags")
+        with urllib.request.urlopen(req,timeout=2) as response:
+            payload=json.loads(response.read())
+        names=[item.get("name","") for item in payload.get("models",[])]
+        present=any(name==MODEL or name.startswith(MODEL+":") or name==MODEL+":latest" for name in names)
+        return {"reachable":True,"model":MODEL,"model_available":present,"installed_models":names}
+    except Exception as exc:
+        return {"reachable":False,"model":MODEL,"model_available":False,"error":str(exc)}
+
 @app.get("/api/status")
-def status():return {"name":"ULTRON","version":"0.1.0","vision":vision.status()}
+def status():
+    import importlib.util
+    return {"name":"ULTRON","version":"0.2.0","core":"running",
+            "ollama":ollama_status(),"vision":vision.status(),
+            "voice":{"mode":"push_to_talk","available":importlib.util.find_spec("faster_whisper") is not None,"wake_word":False},
+            "tv":tv_check()}
 @app.post("/api/chat")
 def chat(body:Message):
     try:
