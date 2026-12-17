@@ -12,13 +12,13 @@ Este plan convierte la arquitectura en entregas verificables. El orden evita mez
 **Aceptación:** una orden de arranque inicia el Core; el panel muestra qué servicios están realmente disponibles; ningún estado se marca como listo si solo se ha comprobado el puerto.
 
 ## Fase 1 — Conversación por voz
-- [ ] Captura de micrófono con inicio/parada explícitos y manejo de permisos macOS.
-- [ ] Transcripción local con Whisper; primero modo pulsar-para-hablar.
-- [ ] Respuesta de Qwen por Ollama y lectura con TTS.
+- [x] Captura de micrófono desde el panel con inicio/parada explícitos y manejo de permisos del navegador.
+- [x] Transcripción local con faster-whisper en modo pulsar-para-hablar (dependencia opcional).
+- [x] Respuesta de Qwen por Ollama y lectura con TTS para el flujo pulsar-para-hablar.
 - [ ] Historial de sesión y botón para borrar.
 - [ ] Pruebas con español y ruido doméstico.
 
-**Aceptación:** hablar al Mac produce una transcripción visible, Qwen responde y ULTRON lee la respuesta sin enviar audio a servicios externos.
+**Aceptación:** el flujo pulsar-para-hablar está implementado; falta probarlo en el Mac real con el micrófono y descargar el modelo Whisper. La escucha permanente queda para la fase 2.
 
 ## Fase 2 — Activación "Ultron" e identidad de voz
 - [ ] Conseguir/entrenar un modelo real de wake word para "Ultron".
