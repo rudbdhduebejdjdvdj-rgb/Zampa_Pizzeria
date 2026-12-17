@@ -32,7 +32,7 @@ Mac (runtime local)
 ## Contratos entre módulos
 
 - **Core:** coordina sesiones, permisos, eventos y confirmaciones. No contiene lógica específica de cámara, voz o TV.
-- **Voice:** entrega eventos `wake_detected`, `transcript`, `speaker_match` y `speech_finished`. El detector no ejecuta acciones domésticas por sí solo.
+- **Voice:** el primer flujo implementado es pulsar-para-hablar desde el panel, transcribir localmente con faster-whisper y responder mediante Qwen + `say`. La futura capa de wake word emitirá `wake_detected`; el detector no ejecutará acciones domésticas por sí solo.
 - **Vision:** recibe frames efímeros y emite detecciones estructuradas con timestamp, fuente y confianza. No guarda vídeo por defecto.
 - **Gestures:** usa modelos preentrenados mantenidos (MediaPipe Tasks). No se implementan clasificadores geométricos improvisados. Las etiquetas disponibles dependen del modelo; un gesto no soportado no se inventa.
 - **Devices:** cada adaptador declara capacidades reales. La comprobación TCP de la TV no equivale a emparejamiento VIDAA ni demuestra que los comandos funcionen.
