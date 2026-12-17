@@ -31,6 +31,8 @@ Requisitos: macOS, Python 3.11+ y Ollama instalado.
 git clone https://github.com/rudbdhduebejdjdvdj-rgb/Zampa_Pizzeria.git ULTRON
 cd ULTRON
 bash scripts/install_mac.sh
+# Opcional: habilitar conversación por voz local (descarga Whisper tiny al primer uso)
+source .venv/bin/activate && python -m pip install -r requirements-voice.txt
 ollama list
 ```
 
