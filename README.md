@@ -1,44 +1,73 @@
 # ULTRON
-Asistente doméstico local para macOS. Primera base de desarrollo: chat con Ollama/Qwen, voz local de salida, visión clásica OpenCV, automatizaciones y diagnóstico de Hisense VIDAA.
 
-## Estado real de esta versión
-- Chat: funcional si Ollama está instalado, activo y tiene descargado el modelo configurado.
-- Voz de salida: usa `say` integrado en macOS.
-- Cámara: seguimiento clásico del mayor contorno en movimiento con OpenCV; no usa IA, no identifica personas y no graba.
-- VIDAA: comprueba TCP en 192.168.0.156:36669. La conexión al puerto no demuestra que el protocolo esté emparejado. No envía comandos a la TV hasta validar modelo y protocolo.
-- Micrófono/STT, entrenador de gestos, editor visual y ESP32: siguientes fases, con estructura preparada.
+Asistente doméstico local para macOS. Incluye un panel web y un servidor MCP independiente para conectar herramientas locales a **Qwen Chat**.
+
+## Integración con Qwen Chat
+
+ULTRON MCP expone herramientas mediante **Streamable HTTP** en:
+
+`http://127.0.0.1:8001/mcp`
+
+Configuración en Qwen Chat:
+- Nombre: `ULTRON`
+- Descripción: `Herramientas locales del Mac: cámara, micrófono, audio, sistema y estado de TV.`
+- Tipo: `Streamable HTTP`
+- URL: `http://127.0.0.1:8001/mcp`
+
+El servidor debe estar ejecutándose en el mismo Mac que Qwen Chat. La dirección 127.0.0.1 solo funciona desde ese Mac. Qwen decide cuándo invocar herramientas; el servidor MCP no inyecta mensajes en una conversación abierta ni sustituye el chat de Qwen.
+
+## Herramientas MCP incluidas
+
+- `mac_system_status`: versión del sistema, batería y memoria.
+- `mac_audio_devices`: dispositivos de audio reconocidos por macOS.
+- `mac_microphone_status`: dispositivos de entrada; no graba.
+- `mac_microphone_level`: mide nivel durante 1-5 segundos y descarta el audio. No transcribe todavía.
+- `mac_speak`: habla por los altavoces con `say`.
+- `mac_get_volume` / `mac_set_volume`: volumen de salida.
+- `mac_camera_status`, `mac_camera_start`, `mac_camera_stop`: control de cámara.
+- `mac_camera_snapshot`: devuelve una imagen puntual a Qwen; no la guarda.
+- `ultron_tv_status`: prueba conectividad TCP; no controla la TV.
 
 ## Instalación en Mac
-Requisitos: macOS, Python 3.11+, Ollama y un modelo Qwen pequeño (para 8 GB RAM empieza por qwen3:0.6b si ya lo tienes).
+
+Requisitos: macOS, Python 3.11+.
 
 ```bash
 git clone https://github.com/rudbdhduebejdjdvdj-rgb/Zampa_Pizzeria.git ultron
 cd ultron
 bash scripts/install_mac.sh
-ollama list
-ollama pull qwen3:0.6b
-bash scripts/run.sh
 ```
-Abre http://127.0.0.1:8000
 
-Edita `.env` para cambiar modelo, IP de TV o cámara. El servidor escucha solo en localhost.
+El instalador crea un entorno virtual y descarga dependencias. No hace falta arrancar Ollama para usar las herramientas MCP.
 
-## Uso
-1. Escribe al chat del panel: la conversación se mantiene en memoria mientras el proceso siga activo.
-2. Pulsa «Leer última respuesta» para probar la voz de macOS.
-3. Comprueba VIDAA para verificar conectividad.
-4. Activa la cámara manualmente. OpenCV analiza movimiento en el propio Mac; puede confundir sombras, mascotas y objetos.
+## Arranque
+
+Abre una terminal y ejecuta:
+
+```bash
+bash scripts/run_mcp.sh
+```
+
+Deja esa terminal abierta. En Qwen Chat añade la configuración anterior y conecta el servidor.
+
+El panel web antiguo puede arrancarse en otra terminal con `bash scripts/run.sh` y abrirse en `http://127.0.0.1:8000`. Su chat Ollama es independiente; para conversar con Qwen Chat utiliza Qwen Chat.
+
+## Cámara y micrófono
+
+La primera vez, macOS puede pedir permisos a Terminal/Python. Si no aparece el aviso, revisa Ajustes del Sistema > Privacidad y seguridad > Cámara y Micrófono. La cámara solo se activa cuando Qwen invoca la herramienta correspondiente. El micrófono solo se mide cuando Qwen solicita `mac_microphone_level`; el audio se descarta al terminar. La transcripción de voz aún no está implementada.
+
+## Seguridad y límites
+
+- Servidor ligado a `127.0.0.1`; no lo expongas a Internet.
+- No hay ejecución arbitraria de terminal ni acceso general a archivos.
+- Cámara bajo petición, sin grabación continua ni almacenamiento de capturas.
+- El test de la TV solo comprueba TCP; protocolo VIDAA y comandos no están validados.
+- Si Qwen Chat se ejecuta en otro dispositivo, 127.0.0.1 no apunta al Mac servidor. No abras el MCP a la red sin añadir autenticación.
 
 ## Arquitectura
-`ultron/app.py` contiene la API y los módulos iniciales; `web/` es el panel; `config/` contiene reglas y gestos; `esp32/` está separada para la futura terminal física.
 
-## Seguridad
-No publiques PIN, claves ni tokens. No expongas Ollama ni el panel a Internet. La cámara no guarda imágenes. No conectes acciones domésticas sensibles sin confirmaciones. La ESP32 del dron no se reutiliza.
-
-## Próximas fases
-1. Validar Qwen y el chat.
-2. Añadir captura de micrófono y transcripción local continua.
-3. Crear el entrenador de gestos personalizados y calibrarlo con la cámara real.
-4. Identificar el modelo comercial Hisense y completar emparejamiento/control VIDAA.
-5. Crear el editor visual tipo Atajos.
-6. Incorporar una ESP32-S3 independiente con micrófono, altavoz y pantalla.
+- `ultron/app.py`: API y panel web existentes.
+- `ultron/mcp_server.py`: herramientas MCP de macOS.
+- `web/`: interfaz.
+- `config/`: reglas.
+- `esp32/`: futura terminal física, separada del dron.
