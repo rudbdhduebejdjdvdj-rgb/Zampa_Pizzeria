@@ -39,3 +39,22 @@ $("mic").onclick=async()=>{
     $("micstatus").textContent="Grabando. Pulsa de nuevo para enviar; no hay escucha continua.";
   }catch(err){$("micstatus").textContent="No se pudo acceder al micrófono: "+err.message}
 };
+
+async function refreshStatus(){
+  $("statusout").textContent="Consultando servicios...";
+  try{
+    const r=await fetch("/api/status");const d=await r.json();if(!r.ok)throw Error("No se pudo consultar el estado");
+    const o=d.ollama||{},v=d.voice||{},tv=d.tv||{},cam=d.vision||{};
+    $("statusout").textContent=[
+      "Core: "+(d.core||"desconocido"),
+      "Ollama: "+(o.reachable?"conectado":"sin conexión"),
+      "Modelo "+(o.model||""): "+(o.model_available?"disponible":"no encontrado"),
+      "Voz: "+(v.available?"Whisper instalado":"Whisper no instalado")+" · modo pulsar para hablar",
+      "Palabra Ultron: "+(v.wake_word?"activa":"pendiente"),
+      "Cámara: "+(cam.running?"activa":"apagada")+" · "+(cam.message||""),
+      "TV TCP: "+(tv.reachable?"accesible":"sin conexión")+" · protocolo VIDAA "+(tv.protocol_verified?"validado":"sin validar")
+    ].join("\n");
+  }catch(e){$("statusout").textContent="Error: "+e.message}
+}
+$("refresh-status").onclick=refreshStatus;
+refreshStatus();
