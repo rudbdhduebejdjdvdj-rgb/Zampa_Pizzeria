@@ -58,3 +58,21 @@ async function refreshStatus(){
 }
 $("refresh-status").onclick=refreshStatus;
 refreshStatus();
+
+async function loadHistory(){
+  try{
+    const r=await fetch("/api/chat/history");const d=await r.json();
+    $("messages").innerHTML="";
+    if(!d.messages?.length){add("Hola. Soy ULTRON. Comprueba que Ollama está activo para conversar.","bot");return}
+    for(const item of d.messages){add(item.content,item.role==="user"?"user":"bot");if(item.role==="assistant")last=item.content}
+  }catch{}
+}
+$("clear-chat").onclick=async()=>{
+  if(!confirm("¿Borrar todo el historial local de conversación?"))return;
+  try{
+    const r=await fetch("/api/chat/reset",{method:"POST"});if(!r.ok)throw Error("No se pudo borrar");
+    $("messages").innerHTML="";last="";
+    add("Historial borrado. Soy ULTRON. ¿En qué te ayudo?","bot");
+  }catch(e){add("Error: "+e.message,"bot")}
+};
+loadHistory();
