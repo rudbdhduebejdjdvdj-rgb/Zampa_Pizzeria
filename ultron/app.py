@@ -1,4 +1,4 @@
-import json, os, socket, subprocess, threading, time, urllib.request
+import json, os, socket, sqlite3, subprocess, threading, time, urllib.request
 from pathlib import Path
 import cv2
 from fastapi import FastAPI, HTTPException, UploadFile, File
@@ -12,21 +12,57 @@ MODEL=os.getenv("OLLAMA_MODEL","qwen3:0.6b")
 TIMEOUT=int(os.getenv("OLLAMA_TIMEOUT","120"))
 TV_HOST=os.getenv("TV_HOST","192.168.0.156"); TV_PORT=int(os.getenv("TV_PORT","36669"))
 CAMERA_INDEX=int(os.getenv("CAMERA_INDEX","0")); SYSTEM="Eres ULTRON, un asistente doméstico local que habla español. Sé claro y prudente. Nunca afirmes haber ejecutado una acción sin confirmación real. Pide confirmación para acciones sensibles."
-history=[{"role":"system","content":SYSTEM}]
+DATA_DIR=ROOT/"ultron_data"
+DATA_DIR.mkdir(exist_ok=True)
+HISTORY_DB=DATA_DIR/"conversations.sqlite3"
+CHAT_LOCK=threading.Lock()
+
+def init_history_db():
+    with sqlite3.connect(HISTORY_DB) as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            role TEXT NOT NULL CHECK(role IN ('user','assistant')),
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
+
+def load_history():
+    with sqlite3.connect(HISTORY_DB) as db:
+        rows=db.execute(
+            "SELECT role,content FROM messages ORDER BY id DESC LIMIT 40"
+        ).fetchall()
+    return [{"role":role,"content":content} for role,content in reversed(rows)]
+
+def save_exchange(user_text, assistant_text):
+    with sqlite3.connect(HISTORY_DB) as db:
+        db.executemany(
+            "INSERT INTO messages(role,content) VALUES(?,?)",
+            [("user",user_text),("assistant",assistant_text)]
+        )
+        db.execute("""DELETE FROM messages WHERE id NOT IN
+            (SELECT id FROM messages ORDER BY id DESC LIMIT 40)""")
+
+init_history_db()
+history=[{"role":"system","content":SYSTEM}]+load_history()
 app=FastAPI(title="ULTRON",version="0.2.0")
 
 class Message(BaseModel): message:str
 class Text(BaseModel): text:str
 
 def ollama_chat(message):
-    history.append({"role":"user","content":message})
-    data=json.dumps({"model":MODEL,"messages":history,"stream":False,"options":{"temperature":0.4}}).encode()
-    req=urllib.request.Request(HOST+"/api/chat",data=data,headers={"Content-Type":"application/json"})
-    try:
-        with urllib.request.urlopen(req,timeout=TIMEOUT) as r: answer=json.loads(r.read())["message"]["content"].strip()
-        history.append({"role":"assistant","content":answer}); return answer
-    except Exception:
-        history.pop(); raise
+    with CHAT_LOCK:
+        history.append({"role":"user","content":message})
+        data=json.dumps({"model":MODEL,"messages":history,"stream":False,"options":{"temperature":0.4}}).encode()
+        req=urllib.request.Request(HOST+"/api/chat",data=data,headers={"Content-Type":"application/json"})
+        try:
+            with urllib.request.urlopen(req,timeout=TIMEOUT) as r:
+                answer=json.loads(r.read())["message"]["content"].strip()
+            history.append({"role":"assistant","content":answer})
+            save_exchange(message,answer)
+            return answer
+        except Exception:
+            history.pop()
+            raise
 
 def tv_check():
     out={"host":TV_HOST,"port":TV_PORT,"reachable":False,"protocol_verified":False}
@@ -125,7 +161,11 @@ def chat(body:Message):
         return {"answer":action if action is not None else ollama_chat(body.message)}
     except Exception as e:raise HTTPException(502,str(e))
 @app.post("/api/chat/reset")
-def reset():history[:]=[{"role":"system","content":SYSTEM}];return {"ok":True}
+def reset():
+    with CHAT_LOCK:
+        history[:]=[{"role":"system","content":SYSTEM}]
+        with sqlite3.connect(HISTORY_DB) as db: db.execute("DELETE FROM messages")
+    return {"ok":True,"history_cleared":True}
 @app.post("/api/speak")
 def say_text(body:Text):
     try:speak(body.text);return {"ok":True}
