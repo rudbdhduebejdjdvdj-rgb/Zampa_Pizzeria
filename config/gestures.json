@@ -1,8 +1,8 @@
 {
-  "engine": "mediapipe_gesture_recognizer",
-  "enabled": false,
-  "status": "pending_integration",
-  "note": "No se clasifican gestos en la versión actual. OpenCV solo detecta movimiento básico. Activar esta configuración únicamente cuando el modelo MediaPipe Tasks Gesture Recognizer esté integrado y probado.",
+  "engine": "MediaPipe Tasks Vision GestureRecognizer",
+  "enabled": true,
+  "execution": "browser_local",
+  "model_asset": "gesture_recognizer.task",
   "supported_model_categories": [
     "Closed_Fist",
     "Open_Palm",
@@ -11,5 +11,12 @@
     "Thumb_Up",
     "Victory",
     "ILoveYou"
-  ]
+  ],
+  "unsupported_or_unknown": "No se inventan etiquetas para gestos no incluidos en el modelo; se muestran como no reconocidos.",
+  "pose_tracking": {
+    "engine": "MediaPipe PoseLandmarker Lite",
+    "enabled_by_user": true,
+    "default": false
+  },
+  "privacy": "Los frames se procesan en el navegador y no se envían al backend ni se guardan."
 }
