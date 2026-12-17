@@ -31,7 +31,7 @@ Mac (runtime local)
 
 ## Contratos entre módulos
 
-- **Core:** coordina sesiones, permisos, eventos y confirmaciones. No contiene lógica específica de cámara, voz o TV.
+- **Core:** coordina sesiones, permisos, eventos y confirmaciones. El historial conversacional se conserva en SQLite local (últimos 40 mensajes) y se puede borrar desde la UI. No es memoria semántica a largo plazo.
 - **Voice:** el primer flujo implementado es pulsar-para-hablar desde el panel, transcribir localmente con faster-whisper y responder mediante Qwen + `say`. La futura capa de wake word emitirá `wake_detected`; el detector no ejecutará acciones domésticas por sí solo.
 - **Vision:** recibe frames efímeros y emite detecciones estructuradas con timestamp, fuente y confianza. No guarda vídeo por defecto.
 - **Gestures:** el panel web integra MediaPipe Tasks Gesture Recognizer con su modelo preentrenado; opcionalmente puede activar Pose Landmarker Lite. El procesamiento se ejecuta en el navegador y los frames no se envían al servidor. Las etiquetas disponibles son las del modelo; un gesto no soportado no se inventa.
@@ -63,7 +63,7 @@ La verificación de hablante es probabilística y no es autenticación fuerte: p
 - Gestos: MediaPipe Gesture Recognizer integrado en el cliente web; categorías limitadas al modelo oficial. Pose Landmarker Lite disponible como opción de mayor carga. Requiere descargar WASM/modelos la primera vez y probar permisos/carga en el Mac real.
 - Cámara OpenCV del servidor: seguimiento básico de movimiento, sin clasificación.
 - Hisense: comprobación TCP solamente; protocolo y comandos aún no validados.
-- Wake word "Ultron", transcripción continua, verificación de voz, cliente iPhone, MediaPipe Gesture/Pose y memoria persistente: pendientes.
+- Historial de conversación SQLite: implementado; memoria semántica a largo plazo: pendiente.\n- Wake word "Ultron", escucha continua, verificación de voz y cliente iPhone: pendientes.
 
 ## Reglas de implementación
 
