@@ -1,4 +1,4 @@
-import { FilesetResolver, GestureRecognizer, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs";
+let mpTasks = null;
 
 const $ = (id) => document.getElementById(id);
 const video = $("gesture-video");
@@ -26,9 +26,9 @@ async function createGestureRecognizer(files) {
     numHands: 2
   };
   try {
-    return await GestureRecognizer.createFromOptions(files, options);
+    return await mpTasks.GestureRecognizer.createFromOptions(files, options);
   } catch (gpuError) {
-    return await GestureRecognizer.createFromOptions(files, {
+    return await mpTasks.GestureRecognizer.createFromOptions(files, {
       ...options,
       baseOptions: { modelAssetPath: GESTURE_MODEL, delegate: "CPU" }
     });
@@ -42,9 +42,9 @@ async function createPoseLandmarker(files) {
     numPoses: 1
   };
   try {
-    return await PoseLandmarker.createFromOptions(files, options);
+    return await mpTasks.PoseLandmarker.createFromOptions(files, options);
   } catch (gpuError) {
-    return await PoseLandmarker.createFromOptions(files, {
+    return await mpTasks.PoseLandmarker.createFromOptions(files, {
       ...options,
       baseOptions: { modelAssetPath: POSE_MODEL, delegate: "CPU" }
     });
@@ -98,8 +98,8 @@ async function startVision() {
     video.srcObject = stream;
     await video.play();
 
-    const { FilesetResolver: Resolver } = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs");
-    visionFiles = await Resolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm");
+    mpTasks = mpTasks || await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs");
+    visionFiles = await mpTasks.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm");
     gestureRecognizer = await createGestureRecognizer(visionFiles);
     if (poseToggle.checked) poseLandmarker = await createPoseLandmarker(visionFiles);
 
