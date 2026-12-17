@@ -3,9 +3,6 @@ function add(t,c){const d=document.createElement("div");d.className="bubble "+c;
 $("chat-form").addEventListener("submit",async e=>{e.preventDefault();const message=$("message").value.trim();if(!message)return;$("message").value="";add(message,"user");try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});const d=await r.json();if(!r.ok)throw Error(d.detail);last=d.answer;add(last,"bot")}catch(x){add("Error: "+x.message,"bot")}});
 $("speak").onclick=async()=>{if(last)await fetch("/api/speak",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:last})})};
 $("tv").onclick=async()=>{$("tvout").textContent="Comprobando...";const r=await fetch("/api/tv/check");$("tvout").textContent=JSON.stringify(await r.json(),null,2)};
-$("start").onclick=async()=>{const r=await fetch("/api/vision/start",{method:"POST"});$("camout").textContent=JSON.stringify(await r.json(),null,2)};
-$("stop").onclick=async()=>{const r=await fetch("/api/vision/stop",{method:"POST"});$("camout").textContent=JSON.stringify(await r.json(),null,2)};
-setInterval(async()=>{try{const r=await fetch("/api/vision/status");$("camout").textContent=JSON.stringify(await r.json(),null,2)}catch{}},1800);
 
 let recorder=null, micStream=null, chunks=[];
 $("mic").onclick=async()=>{
