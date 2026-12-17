@@ -45,7 +45,7 @@ El actualizador descarga la rama `ultron/integrated-architecture`, conserva `.en
 ULTRON_INSTALL_VOICE=1 bash scripts/update_mac.sh
 ```
 
-El actualizador se detiene si detecta cambios locales sin guardar para no sobrescribir tu trabajo.
+Si detecta cambios locales, los guarda temporalmente en `git stash`, actualiza y trata de restaurarlos. Si hay conflictos, la copia permanece en el stash; no la borres hasta resolverlos.
 
 ## Iniciar ULTRON
 
