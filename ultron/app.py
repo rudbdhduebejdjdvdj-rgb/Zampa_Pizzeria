@@ -2,7 +2,7 @@ import json, os, socket, subprocess, threading, time, urllib.request
 from collections import deque
 from pathlib import Path
 import cv2
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -117,7 +117,45 @@ def reset():history[:]=[{"role":"system","content":SYSTEM}];return {"ok":True}
 def say_text(body:Text):
     try:speak(body.text);return {"ok":True}
     except Exception as e:raise HTTPException(500,str(e))
-@app.get("/api/tv/check")
+
+
+@app.post("/api/voice/transcribe")
+async def voice_transcribe(file: UploadFile = File(...)):
+    """Transcribe a short user-initiated browser recording, ask Qwen and speak the answer."""
+    allowed = {".webm", ".wav", ".mp3", ".m4a", ".ogg", ".mp4"}
+    suffix = Path(file.filename or "voice.webm").suffix.lower()
+    if suffix not in allowed:
+        raise HTTPException(415, "Formato de audio no compatible.")
+    content = await file.read()
+    if not content:
+        raise HTTPException(400, "El archivo de audio está vacío.")
+    if len(content) > 15 * 1024 * 1024:
+        raise HTTPException(413, "El audio supera el límite de 15 MB.")
+    import tempfile
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp:
+            temp.write(content)
+            temp_path = temp.name
+        from ultron.voice import transcribe_audio
+        transcript = transcribe_audio(temp_path)
+        if not transcript:
+            raise HTTPException(422, "No se ha reconocido voz en el audio.")
+        action = run_phrase(transcript)
+        answer = action if action is not None else ollama_chat(transcript)
+        speak(answer)
+        return {"transcript": transcript, "answer": answer, "spoken": True}
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(502, f"No se pudo procesar el audio: {exc}")
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.unlink(temp_path)
+        await file.close()
+\n@app.get("/api/tv/check")
 def check_tv():return tv_check()
 @app.post("/api/vision/start")
 def start_vision():
