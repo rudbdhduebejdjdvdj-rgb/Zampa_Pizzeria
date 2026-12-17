@@ -6,3 +6,34 @@ $("tv").onclick=async()=>{$("tvout").textContent="Comprobando...";const r=await 
 $("start").onclick=async()=>{const r=await fetch("/api/vision/start",{method:"POST"});$("camout").textContent=JSON.stringify(await r.json(),null,2)};
 $("stop").onclick=async()=>{const r=await fetch("/api/vision/stop",{method:"POST"});$("camout").textContent=JSON.stringify(await r.json(),null,2)};
 setInterval(async()=>{try{const r=await fetch("/api/vision/status");$("camout").textContent=JSON.stringify(await r.json(),null,2)}catch{}},1800);
+
+let recorder=null, micStream=null, chunks=[];
+$("mic").onclick=async()=>{
+  if(recorder && recorder.state==="recording"){recorder.stop();return}
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
+    $("micstatus").textContent="Este navegador no permite grabación de audio.";return;
+  }
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[];
+    const preferred=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"";
+    recorder=new MediaRecorder(micStream,preferred?{mimeType:preferred}:{});
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recorder.onstop=async()=>{
+      micStream?.getTracks().forEach(t=>t.stop());micStream=null;
+      $("mic").textContent="Hablar con ULTRON";
+      $("micstatus").textContent="Procesando audio localmente...";
+      const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+      const form=new FormData();form.append("file",blob,"ultron.webm");
+      try{
+        const r=await fetch("/api/voice/transcribe",{method:"POST",body:form});
+        const d=await r.json();if(!r.ok)throw Error(d.detail||"Error de voz");
+        add("Has dicho: "+d.transcript,"user");last=d.answer;add(last,"bot");
+        $("micstatus").textContent="Respuesta hablada. Micrófono apagado.";
+      }catch(err){$("micstatus").textContent="Error: "+err.message}
+    };
+    recorder.start();
+    $("mic").textContent="Terminar grabación";
+    $("micstatus").textContent="Grabando. Pulsa de nuevo para enviar; no hay escucha continua.";
+  }catch(err){$("micstatus").textContent="No se pudo acceder al micrófono: "+err.message}
+};
