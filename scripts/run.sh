@@ -6,4 +6,5 @@ set -a
 [ ! -f .env ] || source .env
 set +a
 source .venv/bin/activate
-exec uvicorn ultron.app:app --host "${ULTRON_HOST:-127.0.0.1}" --port "${ULTRON_PORT:-8000}"
+echo "Panel ULTRON: http://127.0.0.1:${ULTRON_PORT:-8000}"
+exec uvicorn ultron.app:app --host 127.0.0.1 --port "${ULTRON_PORT:-8000}"

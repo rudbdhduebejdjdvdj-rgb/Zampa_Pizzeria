@@ -1,0 +1,42 @@
+# Ejemplo de configuración objetivo de ULTRON.
+# La aplicación actual todavía no consume todas estas claves.
+runtime:
+  host: 127.0.0.1
+  port: 8000
+  log_level: INFO
+
+llm:
+  provider: ollama
+  base_url: http://127.0.0.1:11434
+  model: qwen3:0.6b
+  timeout_seconds: 120
+
+voice:
+  enabled: false
+  mode: push_to_talk
+  wake_word: Ultron
+  wake_model_path: null
+  stt: whisper
+  tts: macos_say
+  speaker_profile_path: null
+
+vision:
+  enabled: false
+  mac_camera_index: 0
+  iphone_client_enabled: false
+  gesture_engine: mediapipe_gesture_recognizer
+  pose_engine: mediapipe_pose_landmarker
+  save_frames: false
+
+devices:
+  hisense_vidaa:
+    host: 192.168.0.156
+    port: 36669
+    control_enabled: false
+    protocol_verified: false
+
+privacy:
+  require_confirmation_for_actions: true
+  local_only: true
+  microphone_indicator: true
+  camera_indicator: true

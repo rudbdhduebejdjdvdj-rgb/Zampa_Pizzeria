@@ -167,7 +167,7 @@ def ultron_tv_status() -> dict:
 
 if __name__ == "__main__":
     # FastMCP's Streamable HTTP endpoint is /mcp. Keep it bound to loopback.
-    mcp.settings.host = os.getenv("ULTRON_MCP_HOST", "127.0.0.1")
+    mcp.settings.host = "127.0.0.1"
     mcp.settings.port = int(os.getenv("ULTRON_MCP_PORT", "8001"))
     mcp.settings.streamable_http_path = "/mcp"
     mcp.run(transport="streamable-http")

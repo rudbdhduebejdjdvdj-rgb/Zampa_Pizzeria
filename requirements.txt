@@ -4,3 +4,4 @@ opencv-python>=4.10,<5
 mcp[cli]>=1.9,<2
 sounddevice>=0.5,<1
 numpy>=1.26,<3
+python-multipart>=0.0.9

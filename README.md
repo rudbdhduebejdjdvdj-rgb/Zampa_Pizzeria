@@ -1,73 +1,94 @@
 # ULTRON
 
-Asistente doméstico local para macOS. Incluye un panel web y un servidor MCP independiente para conectar herramientas locales a **Qwen Chat**.
+Asistente doméstico local para macOS. El objetivo es un único sistema coordinado: Qwen local como cerebro, voz, visión, cámaras Mac/iPhone, gestos mediante modelos existentes, domótica Hisense y automatizaciones.
 
-## Integración con Qwen Chat
+## Estado real
 
-ULTRON MCP expone herramientas mediante **Streamable HTTP** en:
+- **Core y panel:** FastAPI local en `ultron/app.py`, panel web en `web/`.
+- **Cerebro:** Ollama + modelo Qwen local; modelo por defecto `qwen3:0.6b`.
+- **Voz:** salida con macOS `say`; conversación por micrófono en modo pulsar-para-hablar con Whisper local opcional.
+- **MCP:** servidor Streamable HTTP para Qwen Chat en `http://127.0.0.1:8001/mcp`.
+- **Visión:** MediaPipe Gesture Recognizer reconoce sus categorías preentrenadas desde la cámara del navegador; Pose Landmarker Lite es opcional. OpenCV servidor conserva detección de movimiento básico. El navegador descarga WASM/modelos la primera vez; los frames se procesan localmente y no se envían al backend.
+- **Hisense VIDAA:** diagnóstico TCP únicamente. No se envían comandos porque el protocolo/emparejamiento del modelo no está validado.
 
-`http://127.0.0.1:8001/mcp`
+### Funciones pendientes
 
-Configuración en Qwen Chat:
-- Nombre: `ULTRON`
-- Descripción: `Herramientas locales del Mac: cámara, micrófono, audio, sistema y estado de TV.`
-- Tipo: `Streamable HTTP`
-- URL: `http://127.0.0.1:8001/mcp`
+No están implementadas todavía la palabra de activación "Ultron", escucha continua, identificación del hablante, cliente iPhone simultáneo ni control VIDAA real. El historial de chat sí se guarda localmente en SQLite y se puede borrar desde el panel; todavía no existe memoria semántica de largo plazo. El modelo MediaPipe reconoce únicamente sus categorías preentrenadas: puño cerrado, palma abierta, señalar hacia arriba, pulgar arriba/abajo, victoria e I Love You.
 
-El servidor debe estar ejecutándose en el mismo Mac que Qwen Chat. La dirección 127.0.0.1 solo funciona desde ese Mac. Qwen decide cuándo invocar herramientas; el servidor MCP no inyecta mensajes en una conversación abierta ni sustituye el chat de Qwen.
+## Instalar o reparar dependencias
 
-## Herramientas MCP incluidas
-
-- `mac_system_status`: versión del sistema, batería y memoria.
-- `mac_audio_devices`: dispositivos de audio reconocidos por macOS.
-- `mac_microphone_status`: dispositivos de entrada; no graba.
-- `mac_microphone_level`: mide nivel durante 1-5 segundos y descarta el audio. No transcribe todavía.
-- `mac_speak`: habla por los altavoces con `say`.
-- `mac_get_volume` / `mac_set_volume`: volumen de salida.
-- `mac_camera_status`, `mac_camera_start`, `mac_camera_stop`: control de cámara.
-- `mac_camera_snapshot`: devuelve una imagen puntual a Qwen; no la guarda.
-- `ultron_tv_status`: prueba conectividad TCP; no controla la TV.
-
-## Instalación en Mac
-
-Requisitos: macOS, Python 3.11+.
+Requisitos: macOS, Python 3.11–3.13 y Ollama instalado.
 
 ```bash
-git clone https://github.com/rudbdhduebejdjdvdj-rgb/Zampa_Pizzeria.git ultron
-cd ultron
 bash scripts/install_mac.sh
 ```
 
-El instalador crea un entorno virtual y descarga dependencias. No hace falta arrancar Ollama para usar las herramientas MCP.
+El instalador conserva el entorno `.venv` existente y no reinstala Ollama. Si necesitas activar también el micrófono con Whisper local:
 
-## Arranque
+```bash
+ULTRON_INSTALL_VOICE=1 bash scripts/install_mac.sh
+```
 
-Abre una terminal y ejecuta:
+La primera transcripción descarga el modelo Whisper `tiny` en `models/whisper/`. La primera sesión de visión descarga los componentes WASM y modelos oficiales de MediaPipe desde sus servidores.
+
+## Actualizar una instalación existente
+
+Desde la carpeta del proyecto:
+
+```bash
+bash scripts/update_mac.sh
+```
+
+El actualizador descarga la rama `ultron/integrated-architecture`, conserva `.env` y `.venv`, y actualiza las dependencias principales. Si quieres actualizar también Whisper:
+
+```bash
+ULTRON_INSTALL_VOICE=1 bash scripts/update_mac.sh
+```
+
+Si detecta cambios locales, los guarda temporalmente en `git stash`, actualiza y trata de restaurarlos. Si hay conflictos, la copia permanece en el stash; no la borres hasta resolverlos.
+
+## Iniciar ULTRON
+
+Primero abre Ollama en el Mac y comprueba que tienes el modelo configurado:
+
+```bash
+ollama list
+```
+
+Después, desde la carpeta ULTRON:
+
+```bash
+bash scripts/start_ultron.sh
+```
+
+Abre [http://127.0.0.1:8000](http://127.0.0.1:8000). Para detener ULTRON, vuelve a la terminal y pulsa `Ctrl+C`.
+
+El servidor MCP es opcional y solo hace falta si quieres conectar las herramientas a Qwen Chat. En otra terminal:
 
 ```bash
 bash scripts/run_mcp.sh
 ```
 
-Deja esa terminal abierta. En Qwen Chat añade la configuración anterior y conecta el servidor.
+URL MCP: `http://127.0.0.1:8001/mcp`.
 
-El panel web antiguo puede arrancarse en otra terminal con `bash scripts/run.sh` y abrirse en `http://127.0.0.1:8000`. Su chat Ollama es independiente; para conversar con Qwen Chat utiliza Qwen Chat.
+## Diagnóstico
 
-## Cámara y micrófono
+`GET /api/status` informa del estado real de Core, Ollama/modelo, voz opcional, cámara y conectividad TCP de la TV. Que la TV responda por TCP no significa que el protocolo VIDAA esté validado.
 
-La primera vez, macOS puede pedir permisos a Terminal/Python. Si no aparece el aviso, revisa Ajustes del Sistema > Privacidad y seguridad > Cámara y Micrófono. La cámara solo se activa cuando Qwen invoca la herramienta correspondiente. El micrófono solo se mide cuando Qwen solicita `mac_microphone_level`; el audio se descarta al terminar. La transcripción de voz aún no está implementada.
+## Seguridad y privacidad
 
-## Seguridad y límites
+- Mantén los servicios ligados a `127.0.0.1` durante desarrollo.
+- No abras puertos del router ni expongas el panel/MCP a Internet.
+- El iPhone necesitará una futura conexión HTTPS/WSS autenticada; no uses `0.0.0.0` como atajo.
+- Cámara y micrófono requieren permisos explícitos e indicadores visibles.
+- El audio se procesa localmente y el archivo temporal de la petición se elimina al terminar.
+- La verificación de hablante, cuando se añada, no será autenticación fuerte.
+- No se permite ejecución arbitraria de terminal ni acciones domésticas sensibles sin confirmación.
+- Los perfiles de voz, grabaciones, capturas y modelos descargados no se suben a GitHub.
 
-- Servidor ligado a `127.0.0.1`; no lo expongas a Internet.
-- No hay ejecución arbitraria de terminal ni acceso general a archivos.
-- Cámara bajo petición, sin grabación continua ni almacenamiento de capturas.
-- El test de la TV solo comprueba TCP; protocolo VIDAA y comandos no están validados.
-- Si Qwen Chat se ejecuta en otro dispositivo, 127.0.0.1 no apunta al Mac servidor. No abras el MCP a la red sin añadir autenticación.
+## Arquitectura y fases
 
-## Arquitectura
+- [Arquitectura objetivo](docs/ARCHITECTURE.md)
+- [Plan de implementación y criterios de aceptación](docs/ROADMAP.md)
 
-- `ultron/app.py`: API y panel web existentes.
-- `ultron/mcp_server.py`: herramientas MCP de macOS.
-- `web/`: interfaz.
-- `config/`: reglas.
-- `esp32/`: futura terminal física, separada del dron.
+La ESP32 del dron no se reutiliza. La futura terminal física usará una placa independiente.

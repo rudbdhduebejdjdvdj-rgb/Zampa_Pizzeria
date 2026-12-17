@@ -1,1 +1,22 @@
-{"description":"Gestos iniciales por desplazamiento vertical del mayor contorno móvil","gestures":{"volume_up":{"direction":"up","minimum_displacement_pixels":55},"volume_down":{"direction":"down","minimum_displacement_pixels":55}},"note":"Aún no se ejecutan acciones en la TV; falta calibración y validar VIDAA."}
+{
+  "engine": "MediaPipe Tasks Vision GestureRecognizer",
+  "enabled": true,
+  "execution": "browser_local",
+  "model_asset": "gesture_recognizer.task",
+  "supported_model_categories": [
+    "Closed_Fist",
+    "Open_Palm",
+    "Pointing_Up",
+    "Thumb_Down",
+    "Thumb_Up",
+    "Victory",
+    "ILoveYou"
+  ],
+  "unsupported_or_unknown": "No se inventan etiquetas para gestos no incluidos en el modelo; se muestran como no reconocidos.",
+  "pose_tracking": {
+    "engine": "MediaPipe PoseLandmarker Lite",
+    "enabled_by_user": true,
+    "default": false
+  },
+  "privacy": "Los frames se procesan en el navegador y no se envían al backend ni se guardan."
+}
