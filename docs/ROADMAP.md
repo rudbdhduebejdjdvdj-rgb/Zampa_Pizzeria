@@ -56,12 +56,12 @@ Este plan convierte la arquitectura en entregas verificables. El orden evita mez
 **Aceptación:** cada comando permitido se prueba en la TV real y se verifica su resultado.
 
 ## Fase 6 — Memoria, automatizaciones y terminal física
-- [ ] Memoria SQLite local con inspección, edición y borrado.
+- [x] Historial conversacional SQLite local (últimos 40 mensajes) con borrado desde el panel.\n- [ ] Memoria semántica de largo plazo con inspección y edición.
 - [ ] Automatizaciones con disparadores, condiciones, historial y confirmación.
 - [ ] Panel visual para crear y probar reglas.
 - [ ] ESP32 independiente como terminal opcional; no reutilizar la placa soldada al dron.
 
-**Aceptación:** memoria y automatizaciones son transparentes, reversibles y desactivables.
+**Aceptación:** el historial conversacional ya es local y borrable. La memoria semántica y las automatizaciones seguirán pendientes hasta su implementación y prueba.
 
 ## Restricciones de recursos
 El Mac tiene memoria limitada. Priorizar una sola inferencia pesada a la vez, frames reducidos, colas pequeñas y modelos ligeros. No cargar Whisper, SpeechBrain y varios modelos de visión simultáneamente sin medir RAM/CPU primero.
