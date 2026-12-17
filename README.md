@@ -13,7 +13,7 @@ Asistente doméstico local para macOS. El objetivo es un único sistema coordina
 
 ### Funciones pendientes
 
-No están implementadas todavía la palabra de activación "Ultron", escucha continua, identificación del hablante, cliente iPhone, MediaPipe Gesture/Pose, control VIDAA real ni memoria persistente. El roadmap detalla cómo completarlas sin fingir capacidades.
+No están implementadas todavía la palabra de activación "Ultron", escucha continua, identificación del hablante, cliente iPhone simultáneo ni control VIDAA real. El historial de chat sí se guarda localmente en SQLite y se puede borrar desde el panel; todavía no existe memoria semántica de largo plazo. El modelo MediaPipe reconoce únicamente sus categorías preentrenadas: puño cerrado, palma abierta, señalar hacia arriba, pulgar arriba/abajo, victoria e I Love You.
 
 ## Instalar o reparar dependencias
 
