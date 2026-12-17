@@ -12,6 +12,8 @@ class SmokeTests(unittest.TestCase):
     def test_status_and_voice_endpoints_are_registered(self):
         paths = {route.path for route in app.routes}
         self.assertIn("/api/status", paths)
+        self.assertIn("/api/chat/history", paths)
+        self.assertIn("/api/chat/reset", paths)
         self.assertIn("/api/voice/transcribe", paths)
         self.assertIn("/gestures.js", paths)
 
