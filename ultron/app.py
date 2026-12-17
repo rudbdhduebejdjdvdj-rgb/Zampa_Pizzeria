@@ -155,7 +155,8 @@ async def voice_transcribe(file: UploadFile = File(...)):
         if temp_path and os.path.exists(temp_path):
             os.unlink(temp_path)
         await file.close()
-\n@app.get("/api/tv/check")
+
+@app.get("/api/tv/check")
 def check_tv():return tv_check()
 @app.post("/api/vision/start")
 def start_vision():
