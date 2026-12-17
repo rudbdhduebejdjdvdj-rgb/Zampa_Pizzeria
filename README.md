@@ -15,7 +15,6 @@ Asistente doméstico local para macOS. El objetivo es un único sistema coordina
 ## Lo que todavía NO está implementado
 
 - Activación permanente con la palabra "Ultron". Hace falta un modelo de wake word entrenado para esa palabra; no se sustituye por un modelo genérico.
-- Activación permanente con la palabra “Ultron” (pendiente; el micrófono actual funciona solo al pulsar el botón).
 - Verificación de identidad por voz.
 - Cámara del iPhone conectada simultáneamente con la del Mac.
 - Reconocimiento de gestos con MediaPipe Gesture Recognizer y seguimiento corporal con Pose Landmarker.
