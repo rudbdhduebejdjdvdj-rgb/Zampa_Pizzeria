@@ -23,8 +23,10 @@ $("mic").onclick=async()=>{
       micStream?.getTracks().forEach(t=>t.stop());micStream=null;
       $("mic").textContent="Hablar con ULTRON";
       $("micstatus").textContent="Procesando audio localmente...";
-      const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
-      const form=new FormData();form.append("file",blob,"ultron.webm");
+      const mime=recorder.mimeType||"audio/webm";
+      const ext=mime.includes("mp4")?"mp4":mime.includes("ogg")?"ogg":"webm";
+      const blob=new Blob(chunks,{type:mime});
+      const form=new FormData();form.append("file",blob,"ultron."+ext);
       try{
         const r=await fetch("/api/voice/transcribe",{method:"POST",body:form});
         const d=await r.json();if(!r.ok)throw Error(d.detail||"Error de voz");
