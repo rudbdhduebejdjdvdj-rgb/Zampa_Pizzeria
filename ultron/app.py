@@ -57,9 +57,9 @@ def ollama_chat(message):
         try:
             with urllib.request.urlopen(req,timeout=TIMEOUT) as r:
                 answer=json.loads(r.read())["message"]["content"].strip()
+            save_exchange(message,answer)
             history.append({"role":"assistant","content":answer})
             if len(history)>41: del history[1:-40]
-            save_exchange(message,answer)
             return answer
         except Exception:
             history.pop()
