@@ -160,6 +160,11 @@ def chat(body:Message):
         action=run_phrase(body.message)
         return {"answer":action if action is not None else ollama_chat(body.message)}
     except Exception as e:raise HTTPException(502,str(e))
+@app.get("/api/chat/history")
+def chat_history():
+    with CHAT_LOCK:
+        return {"messages":[item for item in history if item["role"]!="system"]}
+
 @app.post("/api/chat/reset")
 def reset():
     with CHAT_LOCK:
