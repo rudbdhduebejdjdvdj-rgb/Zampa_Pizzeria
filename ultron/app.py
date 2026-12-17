@@ -1,5 +1,4 @@
 import json, os, socket, subprocess, threading, time, urllib.request
-from collections import deque
 from pathlib import Path
 import cv2
 from fastapi import FastAPI, HTTPException, UploadFile, File
@@ -14,7 +13,7 @@ TIMEOUT=int(os.getenv("OLLAMA_TIMEOUT","120"))
 TV_HOST=os.getenv("TV_HOST","192.168.0.156"); TV_PORT=int(os.getenv("TV_PORT","36669"))
 CAMERA_INDEX=int(os.getenv("CAMERA_INDEX","0")); SYSTEM="Eres ULTRON, un asistente doméstico local que habla español. Sé claro y prudente. Nunca afirmes haber ejecutado una acción sin confirmación real. Pide confirmación para acciones sensibles."
 history=[{"role":"system","content":SYSTEM}]
-app=FastAPI(title="ULTRON",version="0.1.0")
+app=FastAPI(title="ULTRON",version="0.2.0")
 
 class Message(BaseModel): message:str
 class Text(BaseModel): text:str
@@ -63,7 +62,7 @@ class Vision:
         self.cap=None; self.running=False; self.thread=None
         self.sub=cv2.createBackgroundSubtractorMOG2(history=180,varThreshold=32,detectShadows=False)
         self.state={"running":False,"message":"Cámara apagada","motion_detected":False,"centroid":None}
-        self.lock=threading.Lock(); self.last=0
+        self.lock=threading.Lock()
     def start(self):
         if self.running:return self.state
         self.cap=cv2.VideoCapture(CAMERA_INDEX)
