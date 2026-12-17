@@ -30,13 +30,13 @@ Este plan convierte la arquitectura en entregas verificables. El orden evita mez
 **Aceptación:** solo el modelo entrenado para "Ultron" activa la sesión; se puede pausar el micrófono y borrar el perfil de voz.
 
 ## Fase 3 — Visión y gestos con modelos existentes
-- [ ] Integrar MediaPipe Gesture Recognizer (modelo oficial de tarea) para sus clases soportadas.
-- [ ] Integrar Pose Landmarker para seguimiento corporal cuando sea necesario.
+- [x] Integrar MediaPipe Gesture Recognizer (modelo oficial de tarea) para sus clases soportadas en el navegador.
+- [x] Integrar Pose Landmarker Lite opcional para seguimiento corporal en el navegador.
 - [ ] Separar gestos estáticos de movimientos/desplazamientos; no fingir que un clasificador de manos reconoce swipes.
 - [ ] Calibración y umbrales configurables; confianza mínima y opción de desactivar.
 - [ ] No grabar ni guardar frames por defecto.
 
-**Aceptación:** la UI enseña etiqueta, confianza y cámara fuente; los gestos no soportados aparecen como desconocidos.
+**Aceptación:** la UI muestra etiqueta y confianza con el modelo oficial; los gestos no soportados aparecen como no reconocidos. Pendiente de prueba física en el Mac y ajuste de rendimiento.
 
 ## Fase 4 — Cámara iPhone + Mac
 - [ ] Cliente PWA para iPhone con permisos explícitos.
