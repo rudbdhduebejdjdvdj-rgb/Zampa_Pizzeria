@@ -7,11 +7,11 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "ERROR: esta carpeta no es un repositorio Git."
   exit 1
 fi
+STASHED=0
 if [ -n "$(git status --porcelain)" ]; then
-  echo "ERROR: hay cambios locales sin guardar."
-  echo "Haz una copia/commit de tus cambios antes de actualizar. No se ha modificado nada."
-  git status --short
-  exit 1
+  echo "Guardando temporalmente los cambios locales antes de actualizar..."
+  git stash push --include-untracked -m "ULTRON automatic backup before update"
+  STASHED=1
 fi
 
 git fetch origin "$BRANCH"
@@ -27,6 +27,16 @@ fi
 
 if [ "${ULTRON_INSTALL_VOICE:-0}" = "1" ]; then
   .venv/bin/python -m pip install -r requirements-voice.txt
+fi
+
+if [ "$STASHED" = "1" ]; then
+  if git stash pop; then
+    echo "Cambios locales restaurados."
+  else
+    echo "AVISO: hubo conflictos al restaurar cambios. Tu copia sigue guardada en git stash."
+    echo "No ejecutes git stash drop; revisa los conflictos antes."
+    exit 1
+  fi
 fi
 
 echo
