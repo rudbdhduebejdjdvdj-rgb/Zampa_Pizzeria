@@ -63,7 +63,8 @@ La verificación de hablante es probabilística y no es autenticación fuerte: p
 - Gestos: MediaPipe Gesture Recognizer integrado en el cliente web; categorías limitadas al modelo oficial. Pose Landmarker Lite disponible como opción de mayor carga. Requiere descargar WASM/modelos la primera vez y probar permisos/carga en el Mac real.
 - Cámara OpenCV del servidor: seguimiento básico de movimiento, sin clasificación.
 - Hisense: comprobación TCP solamente; protocolo y comandos aún no validados.
-- Historial de conversación SQLite: implementado; memoria semántica a largo plazo: pendiente.\n- Wake word "Ultron", escucha continua, verificación de voz y cliente iPhone: pendientes.
+- Historial de conversación SQLite: implementado; memoria semántica a largo plazo: pendiente.
+- Wake word "Ultron", escucha continua, verificación de voz y cliente iPhone: pendientes.
 
 ## Reglas de implementación
 
