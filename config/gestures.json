@@ -1,1 +1,15 @@
-{"description":"Gestos iniciales por desplazamiento vertical del mayor contorno móvil","gestures":{"volume_up":{"direction":"up","minimum_displacement_pixels":55},"volume_down":{"direction":"down","minimum_displacement_pixels":55}},"note":"Aún no se ejecutan acciones en la TV; falta calibración y validar VIDAA."}
+{
+  "engine": "mediapipe_gesture_recognizer",
+  "enabled": false,
+  "status": "pending_integration",
+  "note": "No se clasifican gestos en la versión actual. OpenCV solo detecta movimiento básico. Activar esta configuración únicamente cuando el modelo MediaPipe Tasks Gesture Recognizer esté integrado y probado.",
+  "supported_model_categories": [
+    "Closed_Fist",
+    "Open_Palm",
+    "Pointing_Up",
+    "Thumb_Down",
+    "Thumb_Up",
+    "Victory",
+    "ILoveYou"
+  ]
+}
