@@ -8,7 +8,7 @@ Asistente doméstico local para macOS. El objetivo es un único sistema coordina
 - **Cerebro:** Ollama + modelo Qwen local; modelo por defecto `qwen3:0.6b`.
 - **Voz:** salida con macOS `say`; conversación por micrófono en modo pulsar-para-hablar con Whisper local opcional.
 - **MCP:** servidor Streamable HTTP para Qwen Chat en `http://127.0.0.1:8001/mcp`.
-- **Visión actual:** OpenCV detecta movimiento básico. No identifica personas ni clasifica gestos.
+- **Visión:** MediaPipe Gesture Recognizer reconoce sus categorías preentrenadas desde la cámara del navegador; Pose Landmarker Lite es opcional. OpenCV servidor conserva detección de movimiento básico. El navegador descarga WASM/modelos la primera vez; los frames se procesan localmente y no se envían al backend.
 - **Hisense VIDAA:** diagnóstico TCP únicamente. No se envían comandos porque el protocolo/emparejamiento del modelo no está validado.
 
 ### Funciones pendientes
@@ -29,7 +29,7 @@ El instalador conserva el entorno `.venv` existente y no reinstala Ollama. Si ne
 ULTRON_INSTALL_VOICE=1 bash scripts/install_mac.sh
 ```
 
-La primera transcripción descarga el modelo Whisper `tiny` en `models/whisper/`.
+La primera transcripción descarga el modelo Whisper `tiny` en `models/whisper/`. La primera sesión de visión descarga los componentes WASM y modelos oficiales de MediaPipe desde sus servidores.
 
 ## Actualizar una instalación existente
 
