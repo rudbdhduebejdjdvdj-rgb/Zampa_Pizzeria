@@ -98,6 +98,8 @@ def index():return FileResponse(WEB/"index.html")
 def js():return FileResponse(WEB/"app.js",media_type="application/javascript")
 @app.get("/styles.css")
 def css():return FileResponse(WEB/"styles.css",media_type="text/css")
+@app.get("/gestures.js")
+def gestures_js():return FileResponse(WEB/"gestures.js",media_type="application/javascript")
 def ollama_status():
     try:
         req=urllib.request.Request(HOST+"/api/tags")
